@@ -1,0 +1,632 @@
+<html lang="en">  
+<head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  
+  <title>TECH TITANS | AI Adaptive Onboarding Engine</title>  
+  <!-- Google Fonts & Font Awesome -->  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">  
+  <!-- Chart.js CDN for advanced analytics -->  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>  
+  <style>  
+    * {  
+      margin: 0;  
+      padding: 0;  
+      box-sizing: border-box;  
+    }  body {  
+  font-family: 'Inter', sans-serif;  
+  background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);  
+  color: #eef2ff;  
+  min-height: 100vh;  
+  line-height: 1.5;  
+}  
+
+/* custom scrollbar */  
+::-webkit-scrollbar {  
+  width: 6px;  
+}  
+::-webkit-scrollbar-track {  
+  background: #1e293b;  
+  border-radius: 10px;  
+}  
+::-webkit-scrollbar-thumb {  
+  background: #3b82f6;  
+  border-radius: 10px;  
+}  
+
+/* pages */  
+.page {  
+  display: none;  
+  animation: fadeIn 0.5s ease forwards;  
+}  
+.page.active {  
+  display: block;  
+}  
+
+@keyframes fadeIn {  
+  from { opacity: 0; transform: translateY(8px);}  
+  to { opacity: 1; transform: translateY(0);}  
+}  
+
+/* glassmorphism cards */  
+.glass-card {  
+  background: rgba(15, 23, 42, 0.65);  
+  backdrop-filter: blur(12px);  
+  border: 1px solid rgba(34, 211, 238, 0.2);  
+  border-radius: 32px;  
+  box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);  
+  transition: transform 0.2s, border-color 0.2s;  
+}  
+.glass-card:hover {  
+  border-color: rgba(34, 211, 238, 0.5);  
+}  
+
+.btn-primary {  
+  background: linear-gradient(105deg, #0f2b5e, #1e40af);  
+  border: none;  
+  padding: 12px 28px;  
+  border-radius: 60px;  
+  font-weight: 600;  
+  font-size: 1rem;  
+  color: white;  
+  cursor: pointer;  
+  transition: all 0.25s ease;  
+  box-shadow: 0 6px 14px rgba(59,130,246,0.3);  
+  display: inline-flex;  
+  align-items: center;  
+  gap: 10px;  
+}  
+.btn-primary:hover {  
+  background: linear-gradient(105deg, #1e3a8a, #2563eb);  
+  transform: scale(1.02);  
+  box-shadow: 0 12px 20px -8px #3b82f680;  
+}  
+.btn-outline {  
+  background: transparent;  
+  border: 1.5px solid #22d3ee;  
+  padding: 10px 24px;  
+  border-radius: 60px;  
+  color: #a5f3fc;  
+  font-weight: 500;  
+  transition: all 0.2s;  
+  cursor: pointer;  
+}  
+.btn-outline:hover {  
+  background: rgba(34,211,238,0.1);  
+  border-color: #67e8f9;  
+  color: white;  
+}  
+
+/* file dropzone */  
+.dropzone {  
+  border: 2px dashed #3b82f6;  
+  border-radius: 24px;  
+  padding: 28px 20px;  
+  text-align: center;  
+  background: rgba(0,0,0,0.25);  
+  transition: 0.2s;  
+  cursor: pointer;  
+}  
+.dropzone.drag-over {  
+  border-color: #22d3ee;  
+  background: rgba(34,211,238,0.1);  
+}  
+
+.skill-tag {  
+  display: inline-flex;  
+  align-items: center;  
+  gap: 8px;  
+  background: rgba(34, 211, 238, 0.15);  
+  border-left: 3px solid #22d3ee;  
+  padding: 6px 14px;  
+  border-radius: 40px;  
+  font-size: 0.85rem;  
+  font-weight: 500;  
+  margin: 5px 8px 5px 0;  
+  backdrop-filter: blur(4px);  
+}  
+.skill-missing {  
+  background: rgba(239, 68, 68, 0.2);  
+  border-left-color: #ef4444;  
+}  
+.progress-ring {  
+  width: 140px;  
+  height: 140px;  
+}  
+
+.roadmap-step {  
+  background: #111827cc;  
+  margin: 12px 0;  
+  padding: 14px 20px;  
+  border-radius: 18px;  
+  display: flex;  
+  align-items: center;  
+  gap: 18px;  
+  border-left: 4px solid #22d3ee;  
+  transition: 0.1s;  
+}  
+.step-number {  
+  background: #22d3ee20;  
+  width: 36px;  
+  height: 36px;  
+  border-radius: 40px;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  font-weight: 800;  
+  color: #7dd3fc;  
+}  
+i.icon-badge {  
+  width: 28px;  
+  color: #22d3ee;  
+}  
+
+/* responsive */  
+@media (max-width: 760px) {  
+  .container-custom { padding: 1.2rem; }  
+  .glass-card { padding: 1.5rem; }  
+}  
+.container-custom {  
+  max-width: 1280px;  
+  margin: 0 auto;  
+  padding: 2rem;  
+}  
+.gradient-text {  
+  background: linear-gradient(135deg, #a5f3fc, #3b82f6);  
+  -webkit-background-clip: text;  
+  background-clip: text;  
+  color: transparent;  
+}  
+footer {  
+  text-align: center;  
+  padding: 2rem;  
+  font-size: 0.8rem;  
+  color: #5b6e8c;  
+}
+/* ===== Floating Particles Background ===== */
+#particle-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 20% 20%, #0f172a, #03050b);
+  z-index: -1;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  background: rgba(34,211,238,0.3);
+  border-radius: 50%;
+  animation: float 15s linear infinite;
+}
+@keyframes float {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-120vh) scale(0.8); opacity: 0; }
+}
+
+/* ===== Hover glow for cards and buttons ===== */
+.glass-card:hover {
+  box-shadow: 0 0 25px rgba(34,211,238,0.3);
+}
+.btn-primary:hover, .btn-outline:hover {
+  box-shadow: 0 0 20px rgba(59,130,246,0.4);
+}
+
+/* ===== Light/Dark Toggle Styles ===== */
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(15,23,42,0.6);
+  color: #a5f3fc;
+  border: 1px solid rgba(34,211,238,0.3);
+  padding: 8px 12px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  z-index: 20;
+}
+.theme-toggle:hover {
+  background: rgba(34,211,238,0.2);
+}
+
+/* ===== Page Transition Overlay ===== */
+#pageTransition {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #020617;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+#pageTransition.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ===== Loading Progress Bar ===== */
+#loadingProgress {
+  width: 0%;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  transition: width 0.3s;
+}
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #007bff;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+.btn:hover {
+  background: #0056b3;
+}
+  </style>  
+</head>  
+<body>  
+  <div id="particle-bg"></div>
+<div id="loadingProgress"></div>
+<div id="pageTransition"></div>
+<button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button> <!-- ======================= LANDING PAGE ======================= -->  <div id="home" class="page active">  
+  <div class="container-custom" style="display: flex; flex-direction: column; justify-content: center; min-height: 90vh;">  
+    <div class="glass-card" style="padding: 3rem 2rem; text-align: center; max-width: 800px; margin: auto;">  
+      <div style="font-size: 4rem; margin-bottom: 1rem;">🧠⚡</div>  
+      <h1 class="gradient-text" style="font-size: 3rem; font-weight: 800;">TECH TITANS</h1>  
+      <p style="font-size: 1.3rem; margin-top: 0.5rem;">AI‑Powered Adaptive Onboarding Engine</p>  
+      <p style="color: #94a3b8; max-width: 500px; margin: 1rem auto;">Upload your resume + job description → AI extracts skills → builds hyper-personalized learning path + readiness score.</p>  
+      <button class="btn-primary" onclick="showPage('upload')" style="margin-top: 1.8rem;"><i class="fas fa-rocket"></i> Start AI Analysis</button>  
+    </div>  
+  </div>  
+</div>  <!-- ======================= UPLOAD PAGE ======================= -->  <div id="upload" class="page">  
+  <div class="container-custom">  
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">  
+      <h1><i class="fas fa-cloud-upload-alt" style="color:#22d3ee;"></i> Upload Documents</h1>  
+      <button class="btn-outline" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back</button>  
+    </div>  
+    <div class="glass-card" style="margin-top: 2rem; padding: 2rem;">  
+      <!-- Resume Upload with drag & drop -->  
+      <div style="margin-bottom: 2rem;">  
+        <label style="font-weight: 600; display: block; margin-bottom: 10px;"><i class="fas fa-file-alt"></i> Your Resume</label>  
+        <div id="dropzoneResume" class="dropzone" onclick="document.getElementById('resumeFileInput').click()">  
+          <i class="fas fa-file-pdf" style="font-size: 2rem; color:#3b82f6;"></i>  
+          <p>Drag & drop or click to upload</p>  
+          <p style="font-size: 0.7rem; color:#7e8aa2;">PDF, DOCX up to 200MB</p>  
+          <div id="resumeFileName" style="margin-top: 10px; font-weight: 500; color:#a5f3fc;"></div>  
+        </div>  
+        <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt" style="display: none;" />  
+      </div>  <!-- Job Description textarea -->  
+  <div style="margin-bottom: 2rem;">  
+    <label style="font-weight: 600; display: block; margin-bottom: 10px;"><i class="fas fa-briefcase"></i> Job Description</label>  
+    <textarea id="jobDescription" rows="5" placeholder="Paste job description or key requirements...&#10;Example: HTML, CSS, JavaScript, React, Node.js, Tailwind, TypeScript, Next.js, Python" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius: 20px; padding: 16px; color:white; font-family: inherit;"></textarea>  
+  </div>  
+
+  <div style="display: flex; justify-content: flex-end;">  
+    <button class="btn-primary" onclick="analyzeDocuments()" id="analyzeBtn"><i class="fas fa-chart-line"></i> Generate My Learning Path</button>  
+  </div>  
+  <div id="uploadLoading" style="display: none; text-align: center; margin-top: 20px;"><i class="fas fa-spinner fa-pulse"></i> AI is analyzing skills, please wait...</div>  
+</div>
+
+  </div>  
+</div>  <!-- ======================= DASHBOARD (Enhanced) ======================= -->  <div id="dashboard" class="page">  
+  <div class="container-custom">  
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 1rem;">  
+      <h1><i class="fas fa-chalkboard-user"></i> Analysis Dashboard</h1>  
+      <button class="btn-outline" onclick="resetToUpload()"><i class="fas fa-plus-circle"></i> New Analysis</button>  
+    </div>  <!-- readiness score + gauge chart -->  
+<div class="glass-card" style="margin-top: 2rem; padding: 1.8rem;">  
+  <div style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: space-between; align-items: center;">  
+    <div>  
+      <h3>📊 Readiness Score</h3>  
+      <div style="position: relative; width: 160px; margin-top: 10px;">  
+        <canvas id="scoreGauge" width="160" height="160" style="max-width:160px; max-height:160px;"></canvas>  
+        <div id="scorePercent" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; font-weight: 800; color:white;">0%</div>  
+      </div>  
+    </div>  
+    <div>  
+      <div><i class="fas fa-check-circle" style="color:#22d3ee;"></i> <strong>Skills You Have:</strong> <span id="skillCountHave">0</span></div>  
+      <div style="margin-top: 8px;"><i class="fas fa-graduation-cap"></i> <strong>Skills to Learn:</strong> <span id="skillCountMissing">0</span></div>  
+      <div style="margin-top: 12px;"><i class="fas fa-chart-simple"></i> <strong>Match Accuracy:</strong> <span id="matchPercentInline">0</span>%</div>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- skills grid: have vs missing -->  
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-top: 2rem;">  
+  <div class="glass-card" style="padding: 1.5rem;">  
+    <h3><i class="fas fa-database"></i> Skills You Have</h3>  
+    <div id="skillsFoundContainer" style="margin-top: 1rem; min-height: 100px;"></div>  
+  </div>  
+  <div class="glass-card" style="padding: 1.5rem;">  
+    <h3><i class="fas fa-chalkboard"></i> Skills to Learn (Gap)</h3>  
+    <div id="missingSkillsContainer" style="margin-top: 1rem; min-height: 100px;"></div>  
+  </div>  
+</div>  
+
+<!-- personalized roadmap with steps -->  
+<div class="glass-card" style="margin-top: 2rem; padding: 1.8rem;">  
+  <h3><i class="fas fa-road"></i> Your Personalized Learning Roadmap</h3>  
+  <div id="roadmapList" style="margin-top: 1.5rem;"></div>  
+</div>  
+<footer>Built with ❤️ by TECH TITANS — AI-powered skill inference & dynamic curriculum</footer>
+<div>
+  <a href="skill-gap.html" class="btn">Go to Skill Gap Detection</a>
+</div>
+  </div>  
+</div>  <script>  
+  // -------------------- GLOBAL STATE --------------------  
+  let gaugeChart = null;  
+  let currentAnalysis = { resumeSkills: [], missingSkills: [], roadmap: [], matchPercentage: 0 };  
+  
+  // Helper: show page  
+  function showPage(pageId) {  
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));  
+    document.getElementById(pageId).classList.add('active');  
+  }  
+  
+  // Reset to upload fresh  
+  function resetToUpload() {  
+    document.getElementById('resumeFileInput').value = '';  
+    document.getElementById('resumeFileName').innerHTML = '';  
+    document.getElementById('jobDescription').value = '';  
+    document.getElementById('uploadLoading').style.display = 'none';  
+    showPage('upload');  
+  }  
+  
+  // Drag & drop + file handler  
+  const dropzone = document.getElementById('dropzoneResume');  
+  const fileInput = document.getElementById('resumeFileInput');  
+  let uploadedFile = null;  
+  
+  dropzone.addEventListener('dragover', (e) => {  
+    e.preventDefault();  
+    dropzone.classList.add('drag-over');  
+  });  
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));  
+  dropzone.addEventListener('drop', (e) => {  
+    e.preventDefault();  
+    dropzone.classList.remove('drag-over');  
+    const files = e.dataTransfer.files;  
+    if (files.length) handleFile(files[0]);  
+  });  
+  fileInput.addEventListener('change', (e) => {  
+    if (e.target.files.length) handleFile(e.target.files[0]);  
+  });  
+  
+  function handleFile(file) {  
+    if (file && (file.type === 'application/pdf' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.type === 'text/plain')) {  
+      uploadedFile = file;  
+      document.getElementById('resumeFileName').innerHTML = `<i class="fas fa-check-circle" style="color:#22d3ee;"></i> ${file.name} (${(file.size/1024).toFixed(1)} KB)`;  
+    } else {  
+      alert('Please upload PDF, DOCX or TXT file');  
+      uploadedFile = null;  
+    }  
+  }  
+  
+  // ---------- extract text from uploaded file (simulate parsing) ----------  
+  // For real backend we send file + job description. Since we have backend endpoint, we send file as base64 or raw text?  
+  // We'll send the file content as text if it's txt, but for PDF/DOCX we rely on backend python to parse.  
+  // But to keep fullstack demo, we'll send file as FormData? original used JSON with text. We'll upgrade: send file binary via fetch as FormData.  
+  // The backend must handle multipart. Let's redesign: use FormData to send both resume file and job description text.  
+  async function analyzeDocuments() {  
+    if (!uploadedFile) {  
+      alert('Please upload your resume (PDF/DOCX/TXT)');  
+      return;  
+    }  
+    const jobDescText = document.getElementById('jobDescription').value.trim();  
+    if (!jobDescText) {  
+      alert('Please paste the Job Description');  
+      return;  
+    }  
+    const analyzeBtn = document.getElementById('analyzeBtn');  
+    const loadingDiv = document.getElementById('uploadLoading');  
+    analyzeBtn.disabled = true;  
+    loadingDiv.style.display = 'block';  
+  
+    const formData = new FormData();  
+    formData.append('resume', uploadedFile);  
+    formData.append('job_description', jobDescText);  
+  
+    try {  
+      const response = await fetch('http://127.0.0.1:5000/analyze', {  
+        method: 'POST',  
+        body: formData  
+      });  
+      if (!response.ok) throw new Error(`Server error: ${response.status}`);  
+      const data = await response.json();  
+      renderDashboard(data);  
+      showPage('dashboard');  
+    } catch (err) {  
+      console.error(err);  
+      alert('Failed to connect to backend. Make sure backend server is running on http://127.0.0.1:5000. Using fallback mock data for demo.');  
+      // FALLBACK MOCK DATA (for demo without backend)  
+      const mockData = generateMockAnalysis(jobDescText);  
+      renderDashboard(mockData);  
+      showPage('dashboard');  
+    } finally {  
+      analyzeBtn.disabled = false;  
+      loadingDiv.style.display = 'none';  
+    }  
+  }  
+  
+  // intelligent mock if backend missing (but your real backend will handle)  
+  function generateMockAnalysis(jobText) {  
+    const commonTech = ['HTML', 'CSS', 'JavaScript', 'React', 'TypeScript', 'Tailwind CSS', 'Next.js', 'Git', 'Python', 'Node.js'];  
+    const lowerJob = jobText.toLowerCase();  
+    let required = commonTech.filter(tech => lowerJob.includes(tech.toLowerCase()));  
+    if (required.length === 0) required = ['HTML', 'CSS', 'JavaScript', 'React', 'Git', 'Tailwind CSS'];  
+    const resumeSkillsRaw = ['Git', 'JavaScript Basics']; // demo  
+    const resumeSkills = resumeSkillsRaw;  
+    const missing = required.filter(skill => !resumeSkills.some(rs => rs.toLowerCase() === skill.toLowerCase()));  
+    const roadmap = [];  
+    missing.forEach(skill => roadmap.push(skill));  
+    if(roadmap.length ===0) roadmap.push('Advanced React Patterns','System Design');  
+    const matchPercent = Math.floor((resumeSkills.length / (resumeSkills.length + missing.length)) * 100) || 10;  
+    return { resume_skills: resumeSkills, missing_skills: missing, roadmap: roadmap, match_percentage: matchPercent };  
+  }  
+  
+  // render dashboard with chart and steps  
+  function renderDashboard(data) {  
+    currentAnalysis = {  
+      resumeSkills: data.resume_skills || [],  
+      missingSkills: data.missing_skills || [],  
+      roadmap: data.roadmap || [],  
+      matchPercentage: data.match_percentage || 0  
+    };  
+    const haveCount = currentAnalysis.resumeSkills.length;  
+    const missingCount = currentAnalysis.missingSkills.length;  
+    document.getElementById('skillCountHave').innerText = haveCount;  
+    document.getElementById('skillCountMissing').innerText = missingCount;  
+    document.getElementById('matchPercentInline').innerText = currentAnalysis.matchPercentage;  
+  
+    // skills containers  
+    const haveContainer = document.getElementById('skillsFoundContainer');  
+    haveContainer.innerHTML = '';  
+    currentAnalysis.resumeSkills.forEach(skill => {  
+      haveContainer.innerHTML += `<span class="skill-tag"><i class="fab fa-codepen"></i> ${escapeHtml(skill)}</span>`;  
+    });  
+    if (haveCount === 0) haveContainer.innerHTML = '<p style="color:#8b9bcf;">No matching skills detected yet.</p>';  
+  
+    const missingContainer = document.getElementById('missingSkillsContainer');  
+    missingContainer.innerHTML = '';  
+    currentAnalysis.missingSkills.forEach(skill => {  
+      missingContainer.innerHTML += `<span class="skill-tag skill-missing"><i class="fas fa-exclamation-triangle"></i> ${escapeHtml(skill)}</span>`;  
+    });  
+    if (missingCount === 0) missingContainer.innerHTML = '<p style="color:#8b9bcf;">✨ Perfect match! You already have all required skills.</p>';  
+  
+    // roadmap rendering (beautiful steps)  
+    const roadmapDiv = document.getElementById('roadmapList');  
+    roadmapDiv.innerHTML = '';  
+    if (currentAnalysis.roadmap.length === 0) {  
+      roadmapDiv.innerHTML = '<div class="glass-card" style="padding:1rem;">No missing skills, but we suggest advanced mastery modules.</div>';  
+    } else {  
+      currentAnalysis.roadmap.forEach((step, idx) => {  
+        const stepDiv = document.createElement('div');  
+        stepDiv.className = 'roadmap-step';  
+        stepDiv.innerHTML = `  
+          <div class="step-number">${idx+1}</div>  
+          <div style="flex:1;"><strong style="font-size:1.1rem;">${escapeHtml(step)}</strong><br><span style="font-size:0.7rem; color:#9ca3af;">Master this skill with curated AI resources</span></div>  
+          <i class="fas fa-arrow-right" style="color:#22d3ee;"></i>  
+        `;  
+        roadmapDiv.appendChild(stepDiv);  
+      });  
+    }  
+  
+    // update gauge chart  
+    const score = currentAnalysis.matchPercentage;  
+    document.getElementById('scorePercent').innerText = `${score}%`;  
+    if (gaugeChart) gaugeChart.destroy();  
+    const ctx = document.getElementById('scoreGauge').getContext('2d');  
+    gaugeChart = new Chart(ctx, {  
+      type: 'doughnut',  
+      data: {  
+        datasets: [{  
+          data: [score, 100 - score],  
+          backgroundColor: ['#22d3ee', '#1e293b'],  
+          borderWidth: 0,  
+          cutout: '70%',  
+          circumference: 360,  
+          rotation: -90  
+        }]  
+      },  
+      options: {  
+        responsive: true,  
+        maintainAspectRatio: true,  
+        plugins: { tooltip: { enabled: false }, legend: { display: false } }  
+      }  
+    });  
+  }  
+  
+  function escapeHtml(str) {  
+    if(!str) return '';  
+    return str.replace(/[&<>]/g, function(m) {  
+      if(m === '&') return '&amp;';  
+      if(m === '<') return '&lt;';  
+      if(m === '>') return '&gt;';  
+      return m;  
+    });  
+  }  
+  
+  // additional upload file name display sync  
+  window.onload = () => {  
+    // any preload stuff  
+  };  
+  // ===== Generate Floating Particles =====
+const particleContainer = document.getElementById("particle-bg");
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement("div");
+  p.classList.add("particle");
+  p.style.width = `${Math.random() * 6 + 2}px`;
+  p.style.height = p.style.width;
+  p.style.left = `${Math.random() * 100}%`;
+  p.style.top = `${Math.random() * 100}%`;
+  p.style.animationDuration = `${12 + Math.random() * 10}s`;
+  particleContainer.appendChild(p);
+}
+
+// ===== Theme Toggle (Dark/Light mode) =====
+let lightMode = false;
+function toggleTheme() {
+  lightMode = !lightMode;
+  document.body.style.background = lightMode
+    ? "radial-gradient(circle at 10% 20%, #e2e8f0, #f8fafc)"
+    : "radial-gradient(circle at 10% 20%, #0a0f1e, #03050b)";
+  document.body.style.color = lightMode ? "#0f172a" : "#eef2ff";
+  document.querySelector(".theme-toggle i").className = lightMode ? "fas fa-sun" : "fas fa-moon";
+}
+
+// ===== Page Transition Overlay =====
+function transitionPage(callback) {
+  const overlay = document.getElementById('pageTransition');
+  overlay.classList.add('active');
+  setTimeout(() => {
+    callback();
+    overlay.classList.remove('active');
+  }, 500);
+}
+
+// Adjust showPage() to use smooth transition
+const originalShowPage = showPage;
+showPage = function(pageId) {
+  transitionPage(() => originalShowPage(pageId));
+}
+
+// ===== Progress Bar Animation on Analyze =====
+const progressBar = document.getElementById("loadingProgress");
+function startProgressBar() {
+  progressBar.style.width = "0%";
+  let width = 0;
+  const progress = setInterval(() => {
+    if (width >= 100) clearInterval(progress);
+    else {
+      width += Math.random() * 8;
+      progressBar.style.width = `${width}%`;
+    }
+  }, 300);
+}
+function stopProgressBar() {
+  progressBar.style.width = "100%";
+  setTimeout(() => progressBar.style.width = "0%", 600);
+}
+
+// Hook into analyzeDocuments()
+const oldAnalyzeDocs = analyzeDocuments;
+analyzeDocuments = async function() {
+  startProgressBar();
+  await oldAnalyzeDocs();
+  stopProgressBar();
+};
+</script> 
+</body>  
+</html>
